@@ -3,19 +3,32 @@
 A 24-hour college hackathon landing page — SPEC Technical Club · 11–12 September 2026.
 
 ## Stack
+
 - React 18 + Vite + TypeScript
 - Tailwind CSS
 - Framer Motion, GSAP, Lenis (smooth scroll)
 - Lucide icons
-- Supabase (Postgres) for registrations
+- Supabase (Postgres) for registrations — see [`docs/architecture.md`](docs/architecture.md)
+  for why there's no separate API server
+
+## Project structure
+
+```
+frontend/    React/Vite/TypeScript app (the site itself)
+backend/     Supabase SQL schema/migrations + the local CSV export/sync CLI
+docs/        Architecture notes and Supabase setup guide
+```
+
+See [`docs/architecture.md`](docs/architecture.md) for the full breakdown of
+`frontend/src/` and how the frontend talks to Supabase.
 
 ## Getting started
 
 ```bash
-npm install
-cp .env.example .env
-# fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
-npm run dev
+npm install          # installs both workspaces (frontend + backend)
+cp frontend/.env.example frontend/.env
+# fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in frontend/.env
+npm run dev          # runs the frontend dev server (Vite, port 5173)
 ```
 
 Build for production:
@@ -24,31 +37,21 @@ Build for production:
 npm run build && npm run preview
 ```
 
+Both commands run against the `frontend` workspace. To run a workspace
+command directly: `npm run <script> -w frontend` or `npm run <script> -w backend`.
+
 ## Supabase setup
 
-1. Create a Supabase project.
-2. Open the SQL editor and run [`supabase/schema.sql`](supabase/schema.sql). It creates:
-   - `teams` — one row per team, with all leader/contact fields
-   - `team_members` — additional team members, keyed to `teams.id`
-   - `registrations_export` view — a flat, admin-friendly view for CSV / XLSX export
-3. Grab the project URL and anon key from **Project settings → API** and paste into `.env`.
+See [`docs/supabase-setup.md`](docs/supabase-setup.md) for the full walkthrough
+(schema, env vars, migrations, exporting registrations).
 
-Row-level security is enabled with insert-only policies for the anon role; reads require an authenticated admin session (default Supabase behavior).
+Quick version:
 
-## Exporting registrations
-
-- **CSV:** open the `registrations_export` view in the Supabase table editor and click "Download CSV".
-- **XLSX:** any SQL client (Beekeeper, DBeaver, DataGrip) can export the view directly to `.xlsx`.
-
-## Structure
-
-```
-src/
-  components/   Section + UI components
-  lib/          Supabase client, hooks (Lenis, countdown)
-  App.tsx       Root, section composition, lazy-loading
-supabase/
-  schema.sql    Postgres schema + export view
+```bash
+cp backend/.env.example backend/.env
+# fill in SUPABASE_SERVICE_ROLE_KEY in backend/.env (only needed for CSV sync)
+npm run sync:csv     # live watcher -> backend/registrations/registrations.csv
+npm run export:csv   # one-shot export
 ```
 
 ## Design notes

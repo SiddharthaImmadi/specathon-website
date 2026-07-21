@@ -1,10 +1,8 @@
 import Reveal from "./Reveal";
-import Watermark from "./Watermark";
 
 export default function About() {
   return (
     <section id="about" className="relative py-32 md:py-40">
-      <Watermark />
       <div className="mx-auto max-w-7xl px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-14">
         <div className="lg:col-span-4">
           <Reveal>

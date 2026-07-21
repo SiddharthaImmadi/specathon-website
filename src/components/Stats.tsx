@@ -5,7 +5,7 @@ const STATS = [
   { value: "36 hrs", label: "Time" },
   { value: "60K", label: "Prize" },
   { value: "500+", label: "abstracts previous year" },
-  { value: "9+", label: "years of legacy" },
+  { value: "5+", label: "years of legacy" },
 ];
 
 export default function Stats() {
